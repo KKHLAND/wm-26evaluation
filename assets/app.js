@@ -908,7 +908,7 @@
     ${(kicker || title) &&
     html`<div>
       ${kicker && html`<div class="s-kicker">${kicker}</div>`}
-      ${title && html`<div class="s-title">${title}</div>`}
+      ${title && html`<div class="s-title-row"><img class="s-title-logo" src="assets/logo.png" alt="" /><div class="s-title">${title}</div></div>`}
       ${sub && html`<div class="s-sub">${sub}</div>`}
     </div>`}
     ${children}
@@ -1129,7 +1129,8 @@
 
   function SlideEnd({ m }) {
     return html`<div class="slide-inner" style=${{ justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-      <div class="s-kicker">${m.school}</div>
+      <img src="assets/logo.png" alt=${m.school + ' 로고'} style=${{ height: '15cqw', width: 'auto', marginBottom: '0.6cqw' }} />
+      <div style=${{ fontSize: '4.2cqw', fontWeight: 800, color: '#1d4ed8', letterSpacing: '-0.02em', lineHeight: 1.2 }}>${m.school}</div>
       <div style=${{ fontSize: '6cqw', fontWeight: 800, letterSpacing: '-0.04em', color: '#0b1324' }}>감사합니다</div>
       <div class="s-sub">함께 만들어 가는 더 나은 학교</div>
     </div>`;
@@ -1309,7 +1310,7 @@
       <header class="topbar">
         <div class="topbar-inner">
           <div class="brand">
-            <div class="brand-mark">${m.school.slice(0, 1)}</div>
+            <img class="brand-logo" src="assets/logo.png" alt=${m.school + ' 로고'} />
             <div class="brand-text"><strong>${m.year} 학교평가 분석</strong><span>${m.school} · ${m.semester}</span></div>
           </div>
           <nav class="tabs">
