@@ -1,0 +1,6 @@
+node_modules/
+.env
+# 원본 설문 엑셀(개별 응답 포함)은 저장소에 올리지 않습니다
+*.xlsx
+.claude/
+desktop.ini
