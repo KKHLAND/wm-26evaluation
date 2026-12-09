@@ -917,10 +917,10 @@
   function SlideCover({ m }) {
     return html`<div class="slide-inner" style=${{ justifyContent: 'center', gap: '2.4cqw' }}>
       <div class="s-kicker">${m.year}학년도 ${m.semester} 학교평가</div>
-      <div style=${{ fontSize: '5.2cqw', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.15 }}>${m.school}<br />학교평가 결과 분석</div>
-      <div class="s-sub">학생 · 학부모 · 교원 · 직원 ${m.totalResp}명 참여</div>
+      <div style=${{ fontSize: '6.4cqw', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.15, color: '#0b1324' }}>${m.school}<br />학교평가 결과 분석</div>
+      <div class="s-sub" style=${{ fontSize: '2.2cqw' }}>학생 · 학부모 · 교원 · 직원 ${m.totalResp}명 참여</div>
       <div style=${{ display: 'flex', gap: '1cqw', marginTop: '2cqw' }}>
-        ${m.groups.map((g) => html`<div key=${g.key} style=${{ height: '0.6cqw', width: '7cqw', borderRadius: 99, background: g.color }}></div>`)}
+        ${m.groups.map((g) => html`<div key=${g.key} style=${{ height: '0.9cqw', width: '8cqw', borderRadius: 99, background: g.color }}></div>`)}
       </div>
     </div>`;
   }
@@ -930,11 +930,11 @@
       <div class="s-body" style=${{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
         ${m.groups.map(
           (g) => html`<div class="s-card" key=${g.key} style=${{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <h5><i class="dot" style=${{ background: g.color, width: '0.8cqw', height: '0.8cqw' }}></i>${g.label}</h5>
+            <h5><i class="dot" style=${{ background: g.color, width: '1.3cqw', height: '1.3cqw' }}></i>${g.label}</h5>
             <div><span class="s-big num">${g.respondents}</span><span class="s-muted"> 명</span></div>
             <div class="s-muted">전년 ${g.prevRespondents ?? '-'}명 <${Delta} v=${g.respDelta} digits=${0} /></div>
             <div>
-              <div style=${{ display: 'flex', justifyContent: 'space-between', fontSize: '1.2cqw', marginBottom: '0.5cqw' }}><span class="s-muted">응답률</span><b class="num">${f1(g.responseRate)}%</b></div>
+              <div style=${{ display: 'flex', justifyContent: 'space-between', fontSize: '1.7cqw', marginBottom: '0.6cqw', alignItems: 'baseline' }}><span class="s-muted">응답률</span><b class="num" style=${{ fontSize: '2.2cqw' }}>${f1(g.responseRate)}%</b></div>
               <div class="s-bar"><i style=${{ width: (g.responseRate || 0) + '%', background: g.color }}></i></div>
             </div>
           </div>`
@@ -959,26 +959,35 @@
       <div class="s-body" style=${{ gridTemplateColumns: '1fr 1.6fr' }}>
         <div class="s-card" style=${{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '1.2cqw' }}>
           <div class="s-muted">${m.year}학년도 종합</div>
-          <div style=${{ fontSize: '9cqw', fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 1 }} class="num">${v.toFixed(2)}</div>
+          <div style=${{ fontSize: '10cqw', fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 1, color: '#1d4ed8' }} class="num">${v.toFixed(2)}</div>
           <div class="s-text">${m.prevYear}학년도 ${f2(m.prevOverall)}점 <${Delta} v=${m.overallDelta} /></div>
           <div class="s-muted">응답자 가중 평균 ${f2(m.weighted)}점</div>
         </div>
-        <div class="s-card"><${SlideChart} config=${scaleFonts(groupBarConfig(m, true))} /></div>
+        <div class="s-card"><${SlideChart} config=${scaleFonts(groupBarConfig(m))} /></div>
       </div>
     <//>`;
   }
 
-  // 발표 화면용 글꼴 크기 확대
+  // 발표 화면용: 큰 글꼴 · 진한 글자색 · 굵은 선
   const scaleFonts = (cfg) => {
-    const s = Math.max(12, Math.round(window.innerWidth / 95));
-    cfg.options.scales && Object.values(cfg.options.scales).forEach((ax) => (ax.ticks = { ...(ax.ticks || {}), font: { size: s, weight: 600 } }));
-    cfg.options.plugins.legend.labels = { ...cfg.options.plugins.legend.labels, font: { size: s } };
+    const slideW = Math.min(window.innerWidth - 48, ((window.innerHeight - 130) * 16) / 9);
+    const s = Math.max(13, Math.round(slideW / 52));
+    const ink = '#1e293b';
+    Object.values(cfg.options.scales || {}).forEach((ax) => {
+      ax.ticks = { ...(ax.ticks || {}), color: ink, font: { size: s, weight: 700 } };
+      if (ax.grid && ax.grid.display !== false) ax.grid = { ...ax.grid, color: '#d5dceb' };
+    });
+    cfg.options.plugins.legend.labels = { ...cfg.options.plugins.legend.labels, color: ink, font: { size: s, weight: 700 }, padding: s * 1.4, boxWidth: s * 0.8 };
+    cfg.options.plugins.tooltip = { ...cfg.options.plugins.tooltip, titleFont: { size: s }, bodyFont: { size: s } };
+    cfg.data.datasets.forEach((d) => {
+      if (cfg.type === 'line') Object.assign(d, { borderWidth: (d.borderWidth || 2) + 2, pointRadius: 7, pointHoverRadius: 9 });
+    });
     return cfg;
   };
 
   function SlideTrend({ m }) {
     return html`<${S} kicker="03 · 연도별 추이" title=${`${m.trend[0]?.year}~${m.year}학년도 만족도 변화`}>
-      <div class="s-body"><div class="s-card"><${SlideChart} config=${scaleFonts(trendConfig(m, true))} /></div></div>
+      <div class="s-body"><div class="s-card"><${SlideChart} config=${scaleFonts(trendConfig(m))} /></div></div>
     <//>`;
   }
 
@@ -993,11 +1002,11 @@
                 <td class="name">${s.code} ${s.name}</td>
                 ${m.groups.map((g) => {
                   const c = s.by[g.key];
-                  if (!c) return html`<td key=${g.key} style=${{ background: 'rgba(255,255,255,0.03)', color: '#475569' }}>–</td>`;
+                  if (!c) return html`<td key=${g.key} style=${{ background: '#f1f4f9', color: '#94a3b8' }}>–</td>`;
                   const d = diff(c.score, c.prevScore);
-                  return html`<td key=${g.key} class="num" style=${heat(c.score, true)}>${f2(c.score)}<small>${d == null ? '' : (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(2)}</small></td>`;
+                  return html`<td key=${g.key} class="num" style=${heat(c.score)}>${f2(c.score)}<small>${d == null ? '' : (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(2)}</small></td>`;
                 })}
-                <td class="num" style=${heat(s.avg, true)}>${f2(s.avg)}</td>
+                <td class="num" style=${heat(s.avg)}>${f2(s.avg)}</td>
               </tr>`
             )}
           </tbody>
@@ -1012,7 +1021,7 @@
       <div class="s-body" style=${{ gridTemplateColumns: 'repeat(2, 1fr)', gridTemplateRows: 'repeat(2, 1fr)' }}>
         ${m.groups.map(
           (g) => html`<div class="s-card" key=${g.key}>
-            <h5><i class="dot" style=${{ background: g.color, width: '0.8cqw', height: '0.8cqw' }}></i>${g.label}<span class="s-muted" style=${{ marginLeft: 'auto' }}>평균 ${f2(g.avg)}</span></h5>
+            <h5><i class="dot" style=${{ background: g.color, width: '1.3cqw', height: '1.3cqw' }}></i>${g.label}<span class="s-muted" style=${{ marginLeft: 'auto' }}>평균 ${f2(g.avg)}</span></h5>
             <div class="s-list">
               ${(top ? g.top : g.bottom).map(
                 (it, i) => html`<div class="s-li" key=${i}><span class="n">${i + 1}</span><span class="t" title=${it.question}>${it.question}</span><span class="v num">${f2(it.score)}</span></div>`
@@ -1030,8 +1039,8 @@
       <div class="s-list">
         ${items.length
           ? items.map(
-              (it, i) => html`<div class="s-li" key=${i} style=${{ gridTemplateColumns: '5cqw minmax(0,1fr) auto' }}>
-                <span class="s-muted" style=${{ color: GROUP_META[it.group].color, fontWeight: 700 }}>${it.groupLabel}</span>
+              (it, i) => html`<div class="s-li" key=${i} style=${{ gridTemplateColumns: '6.2cqw minmax(0,1fr) auto' }}>
+                <span style=${{ background: GROUP_META[it.group].color, color: '#fff', fontWeight: 800, fontSize: '1.3cqw', borderRadius: '0.6cqw', padding: '0.3cqw 0', textAlign: 'center' }}>${it.groupLabel}</span>
                 <span class="t" title=${it.question}>${it.question}</span>
                 <${Delta} v=${it.delta} />
               </div>`
@@ -1061,15 +1070,15 @@
           <div class="s-list" style=${{ gap: '1.1cqw' }}>
             ${themes.map(
               (t) => html`<div key=${t.key}>
-                <div style=${{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25cqw', marginBottom: '0.4cqw' }}><span>${t.label}</span><b class="num">${t.count}건</b></div>
-                <div class="s-bar"><i style=${{ width: (t.count / max) * 100 + '%', background: 'linear-gradient(90deg,#8ea2ff,#34d399)' }}></i></div>
+                <div style=${{ display: 'flex', justifyContent: 'space-between', fontSize: '1.7cqw', marginBottom: '0.5cqw', fontWeight: 600 }}><span>${t.label}</span><b class="num">${t.count}건</b></div>
+                <div class="s-bar"><i style=${{ width: (t.count / max) * 100 + '%', background: 'linear-gradient(90deg,#1d4ed8,#059669)' }}></i></div>
               </div>`
             )}
           </div>
         </div>
         <div class="s-card" style=${{ display: 'grid', gap: '1cqw', alignContent: 'start' }}>
           <h5>대표 의견</h5>
-          ${quotes.map((c, i) => html`<div class="s-quote" key=${i}>“${shortQ(c.text, 90)}” <span class="s-muted">— ${GROUP_META[c.group].label}</span></div>`)}
+          ${quotes.map((c, i) => html`<div class="s-quote" key=${i}>“${shortQ(c.text, 70)}” <span class="s-muted">— ${GROUP_META[c.group].label}</span></div>`)}
         </div>
       </div>
     <//>`;
@@ -1079,9 +1088,9 @@
     return html`<${S} kicker="09 · 종합 분석" title="핵심 분석 결과">
       <div class="s-body" style=${{ gridTemplateColumns: '1fr 1fr', alignContent: 'start' }}>
         ${m.insights.slice(0, 6).map(
-          (x, i) => html`<div class="s-card" key=${i} style=${{ display: 'grid', gridTemplateColumns: '3cqw 1fr', gap: '1cqw' }}>
-            <div style=${{ fontSize: '2cqw' }}>${x.icon}</div>
-            <div><div style=${{ fontSize: '1.4cqw', fontWeight: 700, marginBottom: '0.3cqw' }}>${x.title}</div><div class="s-text" style=${{ fontSize: '1.15cqw' }}>${x.text}</div></div>
+          (x, i) => html`<div class="s-card" key=${i} style=${{ display: 'grid', gridTemplateColumns: '3.4cqw 1fr', gap: '1cqw', padding: '1.2cqw 1.5cqw' }}>
+            <div style=${{ fontSize: '2.4cqw' }}>${x.icon}</div>
+            <div><div style=${{ fontSize: '1.8cqw', fontWeight: 800, marginBottom: '0.3cqw', lineHeight: 1.3 }}>${x.title}</div><div class="s-text" style=${{ fontSize: '1.45cqw', lineHeight: 1.45 }}>${x.text}</div></div>
           </div>`
         )}
       </div>
@@ -1101,16 +1110,16 @@
           ${m.actions.map(
             (a, i) => html`<div class="s-card" key=${i}>
               <div class="s-kicker" style=${{ marginBottom: '0.6cqw' }}>과제 ${i + 1}</div>
-              <div style=${{ fontSize: '1.6cqw', fontWeight: 800, marginBottom: '0.8cqw', lineHeight: 1.3 }}>${a.title}</div>
-              <div class="s-list">${a.details.map((d, j) => html`<div key=${j} class="s-text" style=${{ fontSize: '1.1cqw' }}>• ${d}</div>`)}</div>
+              <div style=${{ fontSize: '2.1cqw', fontWeight: 800, marginBottom: '0.8cqw', lineHeight: 1.3 }}>${a.title}</div>
+              <div class="s-list">${a.details.map((d, j) => html`<div key=${j} class="s-text" style=${{ fontSize: '1.45cqw', lineHeight: 1.4 }}>• ${d}</div>`)}</div>
             </div>`
           )}
         </div>
         <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1cqw' }}>
           ${plan.map(
-            (p, i) => html`<div key=${i} class="s-card" style=${{ padding: '1cqw 1.4cqw', borderTop: `0.3cqw solid ${['#8ea2ff', '#34d399', '#fbbf24', '#f472b6'][i]}` }}>
-              <div style=${{ fontWeight: 800, fontSize: '1.3cqw' }}>${p.q} <span class="s-muted">${p.p}</span></div>
-              <div class="s-text" style=${{ fontSize: '1.15cqw' }}>${p.t}</div>
+            (p, i) => html`<div key=${i} class="s-card" style=${{ padding: '1cqw 1.4cqw', borderTop: `0.5cqw solid ${['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'][i]}` }}>
+              <div style=${{ fontWeight: 800, fontSize: '1.8cqw' }}>${p.q} <span class="s-muted">${p.p}</span></div>
+              <div class="s-text" style=${{ fontSize: '1.55cqw' }}>${p.t}</div>
             </div>`
           )}
         </div>
@@ -1121,7 +1130,7 @@
   function SlideEnd({ m }) {
     return html`<div class="slide-inner" style=${{ justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
       <div class="s-kicker">${m.school}</div>
-      <div style=${{ fontSize: '4.6cqw', fontWeight: 800, letterSpacing: '-0.04em' }}>감사합니다</div>
+      <div style=${{ fontSize: '6cqw', fontWeight: 800, letterSpacing: '-0.04em', color: '#0b1324' }}>감사합니다</div>
       <div class="s-sub">함께 만들어 가는 더 나은 학교</div>
     </div>`;
   }
