@@ -25,6 +25,8 @@ npm start        # http://localhost:3000
 
 빌드 과정 없이 정적 파일(`index.html`, `assets/`)만으로 동작합니다.
 
+Vercel 배포는 `vercel.json` 설정에 따라 `npm run build`가 정적 파일을 `dist/`로 복사해 배포합니다. `main` 브랜치에 푸시하면 자동으로 다시 배포됩니다.
+
 ## 데이터 갱신
 
 - **앱에서 업로드**: 상단 `데이터` → 「학교평가 결과 통계.xlsx」(필수)와 「학교평가 응답 결과.xlsx」(선택)를 올리면
